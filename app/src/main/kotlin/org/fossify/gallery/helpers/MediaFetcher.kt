@@ -82,32 +82,22 @@ class MediaFetcher(val context: Context) {
     }
 
     fun getFoldersToScan(): ArrayList<String> {
-        return try {
-            val OTGPath = context.config.OTGPath
-            val folders = getLatestFileFolders()
-            folders.addAll(arrayListOf(
-                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM).toString(),
-                "${Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM)}/Camera",
-                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES).toString()
-            ).filter { context.getDoesFilePathExist(it, OTGPath) })
+        val config = context.config
+        val includedPaths = config.includedFolders
+        if (includedPaths.isEmpty()) {
+            return ArrayList()
+        }
 
-            val filterMedia = context.config.filterMedia
-            val uri = Files.getContentUri("external")
-            val projection = arrayOf(Images.Media.DATA)
-            val selection = getSelectionQuery(filterMedia)
-            val selectionArgs = getSelectionArgsQuery(filterMedia).toTypedArray()
-            val cursor = context.contentResolver.query(uri, projection, selection, selectionArgs, null)
-            folders.addAll(parseCursor(cursor!!))
+        try {
+            val folders = HashSet<String>()
+            includedPaths.forEach { addFolder(folders, it) }
 
-            val config = context.config
             val shouldShowHidden = config.shouldShowHidden
             val excludedPaths = if (config.temporarilyShowExcluded) {
                 HashSet()
             } else {
                 config.excludedFolders
             }
-
-            val includedPaths = config.includedFolders
 
             val folderNoMediaStatuses = HashMap<String, Boolean>()
             val distinctPathsMap = HashMap<String, String>()
@@ -122,18 +112,13 @@ class MediaFetcher(val context: Context) {
                 }
             }
 
-            val noMediaFolders = context.getNoMediaFoldersSync()
-            noMediaFolders.forEach { folder ->
-                folderNoMediaStatuses["$folder/$NOMEDIA"] = true
-            }
-
-            distinctPaths.filter {
+            return distinctPaths.filter {
                 it.shouldFolderBeVisible(excludedPaths, includedPaths, shouldShowHidden, folderNoMediaStatuses) { path, hasNoMedia ->
                     folderNoMediaStatuses[path] = hasNoMedia
                 }
             }.toMutableList() as ArrayList<String>
         } catch (e: Exception) {
-            ArrayList()
+            return ArrayList()
         }
     }
 

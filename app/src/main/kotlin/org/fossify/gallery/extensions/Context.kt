@@ -872,7 +872,8 @@ fun Context.getCachedDirectories(
                 excludedPaths = excludedPaths,
                 includedPaths = includedPaths,
                 showHidden = shouldShowHidden,
-                folderNoMediaStatuses = folderNoMediaStatuses
+                folderNoMediaStatuses = folderNoMediaStatuses,
+                requireIncluded = !forceShowExcluded
             ) { path, hasNoMedia ->
                 folderNoMediaStatuses[path] = hasNoMedia
             }

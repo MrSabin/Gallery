@@ -17,10 +17,23 @@ fun String.isThisOrParentExcluded(excludedPaths: MutableSet<String>) =
 // cache which folders contain .nomedia files to avoid checking them over and over again
 fun String.shouldFolderBeVisible(
     excludedPaths: MutableSet<String>, includedPaths: MutableSet<String>, showHidden: Boolean,
-    folderNoMediaStatuses: HashMap<String, Boolean>, callback: (path: String, hasNoMedia: Boolean) -> Unit
+    folderNoMediaStatuses: HashMap<String, Boolean>, requireIncluded: Boolean = true,
+    callback: (path: String, hasNoMedia: Boolean) -> Unit
 ): Boolean {
     if (isEmpty()) {
         return false
+    }
+
+    if (requireIncluded) {
+        if (includedPaths.isEmpty() || !isThisOrParentIncluded(includedPaths)) {
+            return false
+        }
+
+        if (excludedPaths.contains(this)) {
+            return false
+        }
+
+        return true
     }
 
     val file = File(this)

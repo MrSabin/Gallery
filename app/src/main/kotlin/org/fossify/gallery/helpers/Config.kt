@@ -69,7 +69,7 @@ class Config(context: Context) : BaseConfig(context) {
     var shouldShowHidden = showHiddenMedia || temporarilyShowHidden
 
     var showHiddenMedia: Boolean
-        get() = prefs.getBoolean(SHOW_HIDDEN_MEDIA, false)
+        get() = prefs.getBoolean(SHOW_HIDDEN_MEDIA, true)
         set(showHiddenFolders) = prefs.edit().putBoolean(SHOW_HIDDEN_MEDIA, showHiddenFolders).apply()
 
     var temporarilyShowHidden: Boolean
